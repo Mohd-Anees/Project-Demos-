@@ -1,51 +1,83 @@
 package com.restApis.employees.services.impl;
 
+import com.restApis.employees.dto.request.EmployeeRequest;
+import com.restApis.employees.dto.response.EmployeeResponse;
 import com.restApis.employees.entities.Employee;
+import com.restApis.employees.exception.ResourceNotFoundException;
+import com.restApis.employees.mapper.EmployeeMapper;
 import com.restApis.employees.repository.EmployeeRepository;
 import com.restApis.employees.services.EmployeeService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
-    @Autowired
-    private EmployeeRepository employeeRepository;
-    @Override
-    public List<Employee> getEmployee() {
-        return employeeRepository.findAll();
+
+    private final EmployeeRepository employeeRepository;
+    private final EmployeeMapper employeeMapper;
+
+    public EmployeeServiceImpl(EmployeeRepository employeeRepository,
+                               EmployeeMapper employeeMapper) {
+        this.employeeRepository = employeeRepository;
+        this.employeeMapper = employeeMapper;
     }
 
     @Override
-    public Employee addEmployees(Employee employee) {
-        return employeeRepository.save(employee);
+    public EmployeeResponse addEmployee(EmployeeRequest request) {
+
+        Employee employee = employeeMapper.toEntity(request);
+
+        Employee savedEmployee = employeeRepository.save(employee);
+
+        return employeeMapper.toResponse(savedEmployee);
     }
 
     @Override
-    public Employee getEmployee(long id) {
-        return employeeRepository.findById(id).orElseThrow(()->new RuntimeException(("employee not availabe tis id")));
+    public List<EmployeeResponse> getAllEmployees() {
+
+        List<Employee> employees = employeeRepository.findAll();
+
+        return employees.stream()
+                .map(employeeMapper::toResponse)
+                .toList();
     }
 
     @Override
-    public Employee updateEmployee(Employee employee, long id) {
+    public EmployeeResponse getEmployeeById(Long id) {
+
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Employee not found with id: " + id));
+
+        return employeeMapper.toResponse(employee);
+    }
+
+    @Override
+    public EmployeeResponse updateEmployee(EmployeeRequest request, Long id) {
 
         Employee existingEmployee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));
+                .orElseThrow(() ->
+                        new RuntimeException("Employee not found with id: " + id));
 
-        existingEmployee.setName(employee.getName());
-        existingEmployee.setEmail(employee.getEmail());
-        existingEmployee.setProfile(employee.getProfile());
-        existingEmployee.setAddress(employee.getAddress());
+        existingEmployee.setName(request.getName());
+        existingEmployee.setEmail(request.getEmail());
+        existingEmployee.setProfile(request.getProfile());
+        existingEmployee.setAddress(request.getAddress());
 
-        return employeeRepository.save(existingEmployee);
+        Employee updatedEmployee = employeeRepository.save(existingEmployee);
+
+        return employeeMapper.toResponse(updatedEmployee);
     }
 
     @Override
-    public void deleteById(long id) {
-        employeeRepository.deleteById(id);
+    public void deleteEmployee(Long id) {
+
+        Employee existingEmployee = employeeRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Employee not found with id: " + id));
+
+        employeeRepository.delete(existingEmployee);
     }
-
-
 }
