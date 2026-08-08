@@ -1,18 +1,19 @@
 package com.restApis.employees.services;
 
-import com.restApis.employees.entities.Employee;
-import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
+import com.restApis.employees.dto.request.EmployeeRequest;
+import com.restApis.employees.dto.response.EmployeeResponse;
 
 import java.util.List;
-@Service
+
 public interface EmployeeService {
-    List<Employee> getEmployee();
 
-   public Employee addEmployees(Employee employee);
-   public Employee getEmployee(@PathVariable long id);
+    EmployeeResponse addEmployee(EmployeeRequest request);
 
-    Employee updateEmployee(Employee employee, long id);
+    List<EmployeeResponse> getAllEmployees();
 
-    void deleteById(long id);
+    EmployeeResponse getEmployeeById(Long id);
+
+    EmployeeResponse updateEmployee(EmployeeRequest request, Long id);
+
+    void deleteEmployee(Long id);
 }
