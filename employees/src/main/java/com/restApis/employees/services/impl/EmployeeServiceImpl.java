@@ -80,4 +80,16 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         employeeRepository.delete(existingEmployee);
     }
+
+
+    @Override
+    public List<EmployeeResponse> getByName(String name) {
+
+        List<Employee> employees =
+                employeeRepository.findByNameContainingIgnoreCase(name);
+
+        return employees.stream()
+                .map(employeeMapper::toResponse)
+                .toList();
+    }
 }

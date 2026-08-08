@@ -2,8 +2,10 @@ package com.restApis.employees.controller;
 
 import com.restApis.employees.dto.request.EmployeeRequest;
 import com.restApis.employees.dto.response.EmployeeResponse;
+import com.restApis.employees.entities.Employee;
 import com.restApis.employees.services.EmployeeService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,7 +14,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/employees")
+@Slf4j
 public class EmployeeController {
+
 
     private final EmployeeService employeeService;
 
@@ -69,5 +73,15 @@ public class EmployeeController {
         employeeService.deleteEmployee(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<EmployeeResponse>> getByName(
+            @RequestParam String name) {
+        log.info("name of Empoyee {}",name);
+
+        List<EmployeeResponse> employees = employeeService.getByName(name);
+
+        return ResponseEntity.ok(employees);
     }
 }
